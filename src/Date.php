@@ -246,30 +246,46 @@ final readonly class Date implements \Stringable, StringNormalizable, NullableSt
         self $date,
         PeriodLimit $periodLimit = PeriodLimit::INCLUDING_START_AND_END,
     ): Dates {
-        $startDateTime = $periodLimit === PeriodLimit::INCLUDING_START_AND_END
-        || $periodLimit === PeriodLimit::INCLUDING_START
-            ? $this
-                ->modify('- 1 day')
-                ->toDateTimeImmutable()
-            : $this->toDateTimeImmutable();
-
-        $endDateTime = $periodLimit === PeriodLimit::INCLUDING_START_AND_END
-        || $periodLimit === PeriodLimit::INCLUDING_END
-            ? $date
-                ->modify('+ 1 day')
-                ->toDateTimeImmutable()
-            : $date->toDateTimeImmutable();
-
-        $interval = new \DateInterval('P1D');
-        /**
-         * The options here seem counter-intuitive, but are set in a way that this logic is only handled in one place (above) instead of
-         * two place with part of it above and part below.
-         */
-        $period = new \DatePeriod($startDateTime, $interval, $endDateTime, \DatePeriod::EXCLUDE_START_DATE);
+        $period = new \DatePeriod(
+            $this->toDateTimeImmutable(),
+            new \DateInterval('P1D'),
+            $date->toDateTimeImmutable(),
+            ($periodLimit->includesStart() ? 0 : \DatePeriod::EXCLUDE_START_DATE)
+            | ($periodLimit->includesEnd() ? \DatePeriod::INCLUDE_END_DATE : 0),
+        );
 
         $dates = [];
+        $month = null;
         foreach ($period as $dateTime) {
-            $dates[] = self::fromDateTime($dateTime);
+            /**
+             * @psalm-suppress PossiblyNullArrayAccess
+             * @psalm-suppress PossiblyUndefinedArrayOffset
+             */
+            [$year, $monthOfYear, $day] = sscanf(
+                $dateTime->format(self::DATE_FORMAT),
+                '%d-%d-%d',
+            );
+
+            /**
+             * All dates of a month share the same instance. As the result is equal with and without it, mutations can't be detected.
+             *
+             * @infection-ignore-all
+             *
+             * @psalm-suppress PossiblyNullArgument
+             * @psalm-suppress PossiblyInvalidArgument
+             */
+            if ($month === null
+                || $month->month !== $monthOfYear
+                || $month->year->year !== $year
+            ) {
+                $month = new Month(new Year($year), $monthOfYear);
+            }
+
+            /**
+             * @psalm-suppress PossiblyNullArgument
+             * @psalm-suppress PossiblyInvalidArgument
+             */
+            $dates[] = new self($month, new Day($day));
         }
 
         return new Dates($dates);
@@ -539,20 +555,35 @@ final readonly class Date implements \Stringable, StringNormalizable, NullableSt
     #[\NoDiscard('as Date is immutable')]
     public function next(): self
     {
-        return $this->add(CalendarPeriod::days(1));
+        return $this->modify('+1 day');
     }
 
     #[\NoDiscard('as Date is immutable')]
     public function previous(): self
     {
-        return $this->subtract(CalendarPeriod::days(1));
+        return $this->modify('-1 day');
     }
 
     public function atTimeInTimeZone(Time $time, \DateTimeZone $timeZone): Moment
     {
-        return $this
-            ->toMomentInTimeZone($timeZone)
-            ->setTimeInTimeZone($time, $timeZone);
+        // The start of the date has to be parsed in the timezone, as setting the date on an existing instance of the timezone picks the wrong
+        // one when midnight exists twice (because of daylight saving time).
+        return new Moment(
+            new \DateTimeImmutable(
+                sprintf(
+                    '%d-%d-%d 00:00:00',
+                    $this->month->year->year,
+                    $this->month->month,
+                    $this->day->day,
+                ),
+                $timeZone,
+            )->setTime(
+                $time->hour,
+                $time->minute,
+                $time->second,
+                $time->microsecond,
+            ),
+        );
     }
 
     public function toMomentInTimeZone(\DateTimeZone $timeZone): Moment
@@ -581,14 +612,10 @@ final readonly class Date implements \Stringable, StringNormalizable, NullableSt
 
     private function toDateTimeImmutable(): \DateTimeImmutable
     {
-        return new \DateTimeImmutable(
-            sprintf(
-                '%d-%d-%d 00:00:00',
-                $this->month->year->year,
-                $this->month->month,
-                $this->day->day,
-            ),
-        );
+        // Reused as parsing a string is far more expensive than setting the values natively.
+        static $base = new \DateTimeImmutable('2000-01-01 00:00:00', new \DateTimeZone('UTC'));
+
+        return $base->setDate($this->month->year->year, $this->month->month, $this->day->day);
     }
 
     public function day(): Day

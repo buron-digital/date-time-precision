@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BuronDigital\DateTimePrecision\Month;
 
 use BuronDigital\DateTimePrecision\Month;
+use BuronDigital\DateTimePrecision\Year;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -53,6 +54,11 @@ final class CompareToTest extends TestCase
                 -1,
                 Month::fromString('2022-10'),
                 Month::fromString('2022-11'),
+            ],
+            'year before 100 with same last digits' => [
+                -1,
+                new Month(new Year(5), 3),
+                new Month(new Year(2005), 3),
             ],
         ];
     }

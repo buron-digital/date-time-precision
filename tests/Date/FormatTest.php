@@ -49,6 +49,26 @@ final class FormatTest extends TestCase
                 Date::fromString('2022-10-08'),
                 'H:i:s',
             ],
+            'before year 100' => [
+                '0005-03-01',
+                Date::fromString('0005-03-01'),
+                'Y-m-d',
+            ],
         ];
+    }
+
+    #[Test]
+    public function format_is_independent_of_default_timezone(): void
+    {
+        // -- Arrange
+        $defaultTimeZone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Berlin');
+
+        try {
+            // -- Act & Assert
+            self::assertSame('2022-10-08T00:00:00+00:00', Date::fromString('2022-10-08')->format(\DateTimeInterface::ATOM));
+        } finally {
+            date_default_timezone_set($defaultTimeZone);
+        }
     }
 }

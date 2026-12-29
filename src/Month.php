@@ -312,13 +312,13 @@ final readonly class Month implements \Stringable, StringNormalizable, NullableS
     #[\NoDiscard('as Month is immutable')]
     public function next(): self
     {
-        return $this->add(CalendarPeriod::months(1));
+        return $this->modify('+1 month');
     }
 
     #[\NoDiscard('as Month is immutable')]
     public function previous(): self
     {
-        return $this->subtract(CalendarPeriod::months(1));
+        return $this->modify('-1 month');
     }
 
     public function firstDay(): Date
@@ -397,13 +397,10 @@ final readonly class Month implements \Stringable, StringNormalizable, NullableS
 
     private function toDateTimeImmutable(): \DateTimeImmutable
     {
-        return new \DateTimeImmutable(
-            sprintf(
-                '%d-%d-01 00:00:00',
-                $this->year->year,
-                $this->month,
-            ),
-        );
+        // Reused as parsing a string is far more expensive than setting the values natively.
+        static $base = new \DateTimeImmutable('2000-01-01 00:00:00', new \DateTimeZone('UTC'));
+
+        return $base->setDate($this->year->year, $this->month, 1);
     }
 
     /**

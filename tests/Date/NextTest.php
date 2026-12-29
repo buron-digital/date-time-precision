@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace BuronDigital\DateTimePrecision\Date;
 
-use BuronDigital\DateTimePrecision\CalendarPeriod;
 use BuronDigital\DateTimePrecision\Date;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -12,7 +11,6 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Date::class)]
-#[CoversClass(CalendarPeriod::class)]
 final class NextTest extends TestCase
 {
     #[Test]
@@ -45,6 +43,10 @@ final class NextTest extends TestCase
             'across year' => [
                 Date::fromString('2027-01-01'),
                 Date::fromString('2026-12-31'),
+            ],
+            'before year 100' => [
+                Date::fromString('0005-03-02'),
+                Date::fromString('0005-03-01'),
             ],
         ];
     }

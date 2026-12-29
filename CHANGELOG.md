@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1
+
+- Improved performance of all operations and comparisons of `Date`, `Month`, `Week` and `Time` that go through `\DateTimeImmutable` (e.g. `format`, `modify`, `weekday`, `periodUntil`, `durationUntil` and the comparisons of `Month`, `Week` and `Time`). The instance is created by setting the values natively on a reused instance instead of parsing a string. The calculations and those comparisons are still done by `\DateTimeImmutable`.
+- Improved performance of the construction of `Week`, of `next` and `previous` of `Date`, `Month` and `Week`, of `datesUntil` and `atTimeInTimeZone` of `Date`, of the construction and `contains` of `Dates` and of `fromString`, `denormalize`, `midnight` and `midnightInTimeZone` of `Moment`.
+- Fixed years before 100 being treated as years of the 20th or 21st century in modifications, `format`, `weekday`, `week` and `periodUntil` of `Date` and in modifications, `format` and comparisons of `Month` (e.g. the day after `0005-03-01` was `2005-03-02`).
+- `Date` and `Month` are now always calculated in UTC internally instead of the default timezone of PHP. This is only visible when formatting with timezone specific characters (like `e` or `P`) while the default timezone isn't UTC.
+
 ## 2.0.0
 
 - **[Breaking change](./UPGRADE.md#renamed-package-and-namespace)**: Renamed the package from `digital-craftsman/date-time-precision` to `buron-digital/date-time-precision` and the namespace from `DigitalCraftsman\DateTimePrecision` to `BuronDigital\DateTimePrecision`. Apart from the names, nothing changed.

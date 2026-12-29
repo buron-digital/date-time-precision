@@ -62,6 +62,50 @@ final class AtTimeInTimeZoneTest extends TestCase
                 Time::fromString('23:30:00'),
                 new \DateTimeZone('Europe/Berlin'),
             ],
+            'at time that does not exist' => [
+                Moment::fromString('2026-03-29 01:30:00'),
+                Date::fromString('2026-03-29'),
+                Time::fromString('02:30:00'),
+                new \DateTimeZone('Europe/Berlin'),
+            ],
+            'at time that exists twice' => [
+                Moment::fromString('2026-10-25 00:30:00'),
+                Date::fromString('2026-10-25'),
+                Time::fromString('02:30:00'),
+                new \DateTimeZone('Europe/Berlin'),
+            ],
+            'at midnight that exists twice' => [
+                Moment::fromString('2026-11-01 04:00:00'),
+                Date::fromString('2026-11-01'),
+                Time::fromString('00:00:00'),
+                new \DateTimeZone('America/Havana'),
+            ],
+            'on date with midnight that exists twice' => [
+                // PHP 8.5 and 8.6 resolve this time differently, so the native result is the reference.
+                Moment::fromStringInTimeZone('2026-11-01 10:00:00', new \DateTimeZone('America/Havana')),
+                Date::fromString('2026-11-01'),
+                Time::fromString('10:00:00'),
+                new \DateTimeZone('America/Havana'),
+            ],
+            'on date with midnight that does not exist' => [
+                Moment::fromString('2026-03-08 14:00:00'),
+                Date::fromString('2026-03-08'),
+                Time::fromString('10:00:00'),
+                new \DateTimeZone('America/Havana'),
+            ],
         ];
+    }
+
+    #[Test]
+    public function at_time_in_time_zone_keeps_microseconds(): void
+    {
+        // -- Act
+        $moment = Date::fromString('2026-06-01')->atTimeInTimeZone(
+            new Time(10, 11, 12, 345678),
+            new \DateTimeZone('Europe/Berlin'),
+        );
+
+        // -- Assert
+        self::assertSame('2026-06-01T08:11:12.345678+00:00', $moment->normalize());
     }
 }

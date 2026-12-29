@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace BuronDigital\DateTimePrecision\Date;
 
-use BuronDigital\DateTimePrecision\CalendarPeriod;
 use BuronDigital\DateTimePrecision\Date;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -12,7 +11,6 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Date::class)]
-#[CoversClass(CalendarPeriod::class)]
 final class PreviousTest extends TestCase
 {
     #[Test]
