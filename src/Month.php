@@ -324,7 +324,7 @@ final readonly class Month implements \Stringable, StringNormalizable, NullableS
     public function firstDay(): Date
     {
         $firstDayOfMonth = new \DateTimeImmutable(sprintf(
-            'first day of %d-%d',
+            'first day of %04d-%d',
             $this->year->year,
             $this->month,
         ));
@@ -335,7 +335,7 @@ final readonly class Month implements \Stringable, StringNormalizable, NullableS
     public function lastDay(): Date
     {
         $lastDayOfMonth = new \DateTimeImmutable(sprintf(
-            'last day of %d-%d',
+            'last day of %04d-%d',
             $this->year->year,
             $this->month,
         ));
@@ -364,7 +364,7 @@ final readonly class Month implements \Stringable, StringNormalizable, NullableS
     {
         return Moment::fromStringInTimeZone(
             sprintf(
-                '%d-%d-01 00:00:00',
+                '%04d-%d-01 00:00:00',
                 $this->year->year,
                 $this->month,
             ),

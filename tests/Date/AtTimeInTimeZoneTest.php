@@ -44,6 +44,12 @@ final class AtTimeInTimeZoneTest extends TestCase
                 Time::fromString('10:00:00'),
                 new \DateTimeZone('UTC'),
             ],
+            'before year 100' => [
+                Moment::fromString('0005-03-01 10:00:00'),
+                Date::fromString('0005-03-01'),
+                Time::fromString('10:00:00'),
+                new \DateTimeZone('UTC'),
+            ],
             'in summer time' => [
                 Moment::fromString('2026-06-01 08:00:00'),
                 Date::fromString('2026-06-01'),

@@ -45,6 +45,11 @@ final class ToDateTimeInTimeZoneTest extends TestCase
                 Date::fromString('2023-10-02'),
                 new \DateTimeZone('UTC'),
             ],
+            'before year 100' => [
+                Moment::fromString('0005-03-01 00:00:00'),
+                Date::fromString('0005-03-01'),
+                new \DateTimeZone('UTC'),
+            ],
         ];
     }
 }

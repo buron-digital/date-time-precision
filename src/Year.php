@@ -155,26 +155,13 @@ final readonly class Year implements IntNormalizable, NullableIntDenormalizable
         self $year,
         PeriodLimit $periodLimit = PeriodLimit::INCLUDING_START_AND_END,
     ): Years {
-        $startDateTime = $periodLimit === PeriodLimit::INCLUDING_START_AND_END
-        || $periodLimit === PeriodLimit::INCLUDING_START
-            ? $this
-                ->modify('- 1 year')
-                ->toDateTimeImmutable()
-            : $this->toDateTimeImmutable();
-
-        $endDateTime = $periodLimit === PeriodLimit::INCLUDING_START_AND_END
-        || $periodLimit === PeriodLimit::INCLUDING_END
-            ? $year
-                ->modify('+ 1 year')
-                ->toDateTimeImmutable()
-            : $year->toDateTimeImmutable();
-
-        $interval = new \DateInterval('P1Y');
-        /**
-         * The options here seem counter-intuitive, but are set in a way that this logic is only handled in one place (above) instead of
-         * two place with part of it above and part below.
-         */
-        $period = new \DatePeriod($startDateTime, $interval, $endDateTime, \DatePeriod::EXCLUDE_START_DATE);
+        $period = new \DatePeriod(
+            $this->toDateTimeImmutable(),
+            new \DateInterval('P1Y'),
+            $year->toDateTimeImmutable(),
+            ($periodLimit->includesStart() ? 0 : \DatePeriod::EXCLUDE_START_DATE)
+            | ($periodLimit->includesEnd() ? \DatePeriod::INCLUDE_END_DATE : 0),
+        );
 
         $years = [];
         foreach ($period as $dateTime) {
@@ -226,13 +213,13 @@ final readonly class Year implements IntNormalizable, NullableIntDenormalizable
     #[\NoDiscard('as Year is immutable')]
     public function next(): self
     {
-        return $this->add(CalendarPeriod::years(1));
+        return $this->modify('+1 year');
     }
 
     #[\NoDiscard('as Year is immutable')]
     public function previous(): self
     {
-        return $this->subtract(CalendarPeriod::years(1));
+        return $this->modify('-1 year');
     }
 
     public function format(string $format): string
@@ -256,7 +243,7 @@ final readonly class Year implements IntNormalizable, NullableIntDenormalizable
     {
         return Moment::fromStringInTimeZone(
             sprintf(
-                '%d-01-01 00:00:00',
+                '%04d-01-01 00:00:00',
                 $this->year,
             ),
             $timeZone,
@@ -286,11 +273,9 @@ final readonly class Year implements IntNormalizable, NullableIntDenormalizable
 
     private function toDateTimeImmutable(): \DateTimeImmutable
     {
-        return new \DateTimeImmutable(
-            sprintf(
-                '%d-01-01 00:00:00',
-                $this->year,
-            ),
-        );
+        // Reused as parsing a string is far more expensive than setting the values natively.
+        static $base = new \DateTimeImmutable('2000-01-01 00:00:00', new \DateTimeZone('UTC'));
+
+        return $base->setDate($this->year, 1, 1);
     }
 }

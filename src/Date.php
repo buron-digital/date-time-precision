@@ -571,7 +571,7 @@ final readonly class Date implements \Stringable, StringNormalizable, NullableSt
         return new Moment(
             new \DateTimeImmutable(
                 sprintf(
-                    '%d-%d-%d 00:00:00',
+                    '%04d-%d-%d 00:00:00',
                     $this->month->year->year,
                     $this->month->month,
                     $this->day->day,
@@ -590,7 +590,7 @@ final readonly class Date implements \Stringable, StringNormalizable, NullableSt
     {
         return Moment::fromStringInTimeZone(
             sprintf(
-                '%d-%d-%d 00:00:00',
+                '%04d-%d-%d 00:00:00',
                 $this->month->year->year,
                 $this->month->month,
                 $this->day->day,

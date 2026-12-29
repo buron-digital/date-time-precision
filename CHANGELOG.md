@@ -2,10 +2,11 @@
 
 ## 2.0.1
 
-- Improved performance of all operations and comparisons of `Date`, `Month`, `Week` and `Time` that go through `\DateTimeImmutable` (e.g. `format`, `modify`, `weekday`, `periodUntil`, `durationUntil` and the comparisons of `Month`, `Week` and `Time`). The instance is created by setting the values natively on a reused instance instead of parsing a string. The calculations and those comparisons are still done by `\DateTimeImmutable`.
-- Improved performance of the construction of `Week`, of `next` and `previous` of `Date`, `Month` and `Week`, of `datesUntil` and `atTimeInTimeZone` of `Date`, of the construction and `contains` of `Dates` and of `fromString`, `denormalize`, `midnight` and `midnightInTimeZone` of `Moment`.
-- Fixed years before 100 being treated as years of the 20th or 21st century in modifications, `format`, `weekday`, `week` and `periodUntil` of `Date` and in modifications, `format` and comparisons of `Month` (e.g. the day after `0005-03-01` was `2005-03-02`).
-- `Date` and `Month` are now always calculated in UTC internally instead of the default timezone of PHP. This is only visible when formatting with timezone specific characters (like `e` or `P`) while the default timezone isn't UTC.
+- Improved performance of all operations and comparisons of `Date`, `Month`, `Year`, `Week` and `Time` that go through `\DateTimeImmutable` (e.g. `format`, `modify`, `weekday`, `periodUntil`, `durationUntil` and the comparisons of `Month`, `Week` and `Time`). The instance is created by setting the values natively on a reused instance instead of parsing a string. The calculations and those comparisons are still done by `\DateTimeImmutable`.
+- Improved performance of the construction of `Week`, of `next` and `previous` of `Date`, `Month`, `Year` and `Week`, of `datesUntil` and `atTimeInTimeZone` of `Date`, of `yearsUntil` of `Year`, of the construction and `contains` of `Dates` and of `fromString`, `denormalize`, `midnight` and `midnightInTimeZone` of `Moment`.
+- Fixed years before 100 being treated as years of the 20th or 21st century in all remaining operations of `Date`, `Month` and `Year`, like modifications, `format`, `periodUntil`, `toMomentInTimeZone` and the comparisons of `Month` (e.g. the day after `0005-03-01` was `2005-03-02`).
+- Fixed `firstDay`, `lastDay` and `dateRange` of `Month` throwing an exception for years before 1000.
+- `Date`, `Month` and `Year` are now always calculated in UTC internally instead of the default timezone of PHP. This is only visible when formatting with timezone specific characters (like `e` or `P`) while the default timezone isn't UTC.
 
 ## 2.0.0
 

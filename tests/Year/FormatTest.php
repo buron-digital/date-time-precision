@@ -49,6 +49,26 @@ final class FormatTest extends TestCase
                 new Year(2022),
                 'H:i:s',
             ],
+            'before year 100' => [
+                '0005-01-01',
+                new Year(5),
+                'Y-m-d',
+            ],
         ];
+    }
+
+    #[Test]
+    public function format_is_independent_of_default_timezone(): void
+    {
+        // -- Arrange
+        $defaultTimeZone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Berlin');
+
+        try {
+            // -- Act & Assert
+            self::assertSame('2022-01-01T00:00:00+00:00', new Year(2022)->format(\DateTimeInterface::ATOM));
+        } finally {
+            date_default_timezone_set($defaultTimeZone);
+        }
     }
 }
