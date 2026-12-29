@@ -72,8 +72,11 @@ final readonly class Time implements \Stringable, StringNormalizable, NullableSt
 
     public static function fromString(string $time): self
     {
+        static $utc = new \DateTimeZone('UTC');
+
         try {
-            return self::fromDateTime(new \DateTimeImmutable($time));
+            // Parsed in UTC, as times that are skipped by a clock change in the default timezone would be moved on that day.
+            return self::fromDateTime(new \DateTimeImmutable($time, $utc));
         } catch (\Exception) {
             throw new \InvalidArgumentException(sprintf('Value "%s" is not valid time format.', $time));
         }

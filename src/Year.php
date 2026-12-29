@@ -241,9 +241,10 @@ final readonly class Year implements IntNormalizable, NullableIntDenormalizable
 
     public function toMomentInTimeZone(\DateTimeZone $timeZone): Moment
     {
+        // Year with sign and more than four digits, as the parser otherwise misinterprets years before 1000 or after 9999.
         return Moment::fromStringInTimeZone(
             sprintf(
-                '%04d-01-01 00:00:00',
+                '%+06d-01-01 00:00:00',
                 $this->year,
             ),
             $timeZone,

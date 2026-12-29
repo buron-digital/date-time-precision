@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace BuronDigital\DateTimePrecision\Date;
 
 use BuronDigital\DateTimePrecision\Date;
+use BuronDigital\DateTimePrecision\Day;
 use BuronDigital\DateTimePrecision\Moment;
+use BuronDigital\DateTimePrecision\Month;
 use BuronDigital\DateTimePrecision\Time;
+use BuronDigital\DateTimePrecision\Year;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -50,6 +53,12 @@ final class AtTimeInTimeZoneTest extends TestCase
                 Time::fromString('10:00:00'),
                 new \DateTimeZone('UTC'),
             ],
+            'last supported year' => [
+                Moment::fromDateTime(new \DateTimeImmutable('2000-01-01 10:00:00', new \DateTimeZone('UTC'))->setDate(32767, 12, 31)),
+                new Date(new Month(new Year(32767), 12), new Day(31)),
+                Time::fromString('10:00:00'),
+                new \DateTimeZone('UTC'),
+            ],
             'in summer time' => [
                 Moment::fromString('2026-06-01 08:00:00'),
                 Date::fromString('2026-06-01'),
@@ -87,7 +96,7 @@ final class AtTimeInTimeZoneTest extends TestCase
                 new \DateTimeZone('America/Havana'),
             ],
             'on date with midnight that exists twice' => [
-                // PHP 8.5 and 8.6 resolve this time differently, so the native result is the reference.
+                // The rules of the timezone differ between versions of the timezone database, so the native result is the reference.
                 Moment::fromStringInTimeZone('2026-11-01 10:00:00', new \DateTimeZone('America/Havana')),
                 Date::fromString('2026-11-01'),
                 Time::fromString('10:00:00'),

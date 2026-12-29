@@ -258,11 +258,7 @@ final readonly class Month implements \Stringable, StringNormalizable, NullableS
 
     public function numberOfDays(): int
     {
-        return match ($this->month) {
-            2 => checkdate(2, 29, $this->year->year) ? 29 : 28,
-            4, 6, 9, 11 => 30,
-            default => 31,
-        };
+        return (int) $this->format('t');
     }
 
     /**
@@ -323,24 +319,12 @@ final readonly class Month implements \Stringable, StringNormalizable, NullableS
 
     public function firstDay(): Date
     {
-        $firstDayOfMonth = new \DateTimeImmutable(sprintf(
-            'first day of %04d-%d',
-            $this->year->year,
-            $this->month,
-        ));
-
-        return Date::fromDateTime($firstDayOfMonth);
+        return Date::fromDateTime($this->toDateTimeImmutable());
     }
 
     public function lastDay(): Date
     {
-        $lastDayOfMonth = new \DateTimeImmutable(sprintf(
-            'last day of %04d-%d',
-            $this->year->year,
-            $this->month,
-        ));
-
-        return Date::fromDateTime($lastDayOfMonth);
+        return Date::fromDateTime($this->toDateTimeImmutable()->modify('last day of this month'));
     }
 
     public function format(string $format): string
@@ -362,9 +346,10 @@ final readonly class Month implements \Stringable, StringNormalizable, NullableS
 
     public function toMomentInTimeZone(\DateTimeZone $timeZone): Moment
     {
+        // Year with sign and more than four digits, as the parser otherwise misinterprets years before 1000 or after 9999.
         return Moment::fromStringInTimeZone(
             sprintf(
-                '%04d-%d-01 00:00:00',
+                '%+06d-%02d-01 00:00:00',
                 $this->year->year,
                 $this->month,
             ),
