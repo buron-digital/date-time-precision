@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BuronDigital\DateTimePrecision\Month;
 
 use BuronDigital\DateTimePrecision\Month;
+use BuronDigital\DateTimePrecision\Year;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -48,5 +49,12 @@ final class NumberOfDaysTest extends TestCase
             'november' => [30, Month::fromString('2026-11')],
             'december' => [31, Month::fromString('2026-12')],
         ];
+    }
+
+    #[Test]
+    public function number_of_days_works_for_leap_year_zero(): void
+    {
+        // -- Act & Assert
+        self::assertSame(29, new Month(new Year(0), 2)->numberOfDays());
     }
 }

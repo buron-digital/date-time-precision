@@ -93,6 +93,64 @@ final class DatesUntilTest extends TestCase
                 Date::fromString('2022-09-09'),
                 PeriodLimit::INCLUDING_START,
             ],
+            'same date with start and end included' => [
+                [
+                    Date::fromString('2022-09-10'),
+                ],
+                Date::fromString('2022-09-10'),
+                Date::fromString('2022-09-10'),
+                PeriodLimit::INCLUDING_START_AND_END,
+            ],
+            'same date with start included' => [
+                [],
+                Date::fromString('2022-09-10'),
+                Date::fromString('2022-09-10'),
+                PeriodLimit::INCLUDING_START,
+            ],
+            'same date with end included' => [
+                [],
+                Date::fromString('2022-09-10'),
+                Date::fromString('2022-09-10'),
+                PeriodLimit::INCLUDING_END,
+            ],
+            'same date with start and end excluded' => [
+                [],
+                Date::fromString('2022-09-10'),
+                Date::fromString('2022-09-10'),
+                PeriodLimit::EXCLUDING_START_AND_END,
+            ],
+            'start directly after end with start and end included' => [
+                [],
+                Date::fromString('2022-09-11'),
+                Date::fromString('2022-09-10'),
+                PeriodLimit::INCLUDING_START_AND_END,
+            ],
+            'start directly after end with end included' => [
+                [],
+                Date::fromString('2022-09-11'),
+                Date::fromString('2022-09-10'),
+                PeriodLimit::INCLUDING_END,
+            ],
+            'across the end of a month' => [
+                [
+                    Date::fromString('2024-02-28'),
+                    Date::fromString('2024-02-29'),
+                    Date::fromString('2024-03-01'),
+                    Date::fromString('2024-03-02'),
+                ],
+                Date::fromString('2024-02-28'),
+                Date::fromString('2024-03-02'),
+                PeriodLimit::INCLUDING_START_AND_END,
+            ],
+            'before year 100' => [
+                [
+                    Date::fromString('0005-03-01'),
+                    Date::fromString('0005-03-02'),
+                ],
+                Date::fromString('0005-03-01'),
+                Date::fromString('0005-03-02'),
+                PeriodLimit::INCLUDING_START_AND_END,
+            ],
         ];
     }
 }

@@ -45,6 +45,16 @@ final class ToMomentInTimeZoneTest extends TestCase
                 new Year(2023),
                 new \DateTimeZone('UTC'),
             ],
+            'before year 100' => [
+                Moment::fromString('0005-01-01 00:00:00'),
+                new Year(5),
+                new \DateTimeZone('UTC'),
+            ],
+            'last supported year of date' => [
+                Moment::fromDateTime(new \DateTimeImmutable('2000-01-01', new \DateTimeZone('UTC'))->setDate(32767, 1, 1)),
+                new Year(32767),
+                new \DateTimeZone('UTC'),
+            ],
         ];
     }
 }

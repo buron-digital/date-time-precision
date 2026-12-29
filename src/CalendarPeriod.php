@@ -22,6 +22,10 @@ final readonly class CalendarPeriod implements ArrayNormalizable, NullableArrayD
 {
     use NullableArrayDenormalizableTrait;
 
+    /**
+     * PHP silently ignores or miscalculates relative numbers with more than 13 digits. Quarters are applied as three times as many months.
+     */
+    private const int MAXIMUM_AMOUNT = 1_000_000_000_000;
     private const int MONTHS_IN_A_QUARTER = 3;
     private const int MONTHS_IN_A_YEAR = 12;
     private const int DAYS_IN_A_WEEK = 7;
@@ -32,7 +36,9 @@ final readonly class CalendarPeriod implements ArrayNormalizable, NullableArrayD
         public int $amount,
         public CalendarUnit $unit,
     ) {
-        if ($amount < 0) {
+        if ($amount < 0
+            || $amount > self::MAXIMUM_AMOUNT
+        ) {
             throw new Exception\InvalidCalendarPeriod($amount);
         }
     }

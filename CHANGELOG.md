@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.1
+
+- Improved performance of all operations and comparisons of `Date`, `Month`, `Year`, `Week` and `Time` that go through `\DateTimeImmutable` (e.g. `format`, `modify`, `weekday`, `periodUntil`, `durationUntil` and the comparisons of `Month`, `Week` and `Time`). The instance is created by setting the values natively on a reused instance instead of parsing a string. The calculations and those comparisons are still done by `\DateTimeImmutable`.
+- Improved performance of the construction of `Week`, of `next` and `previous` of `Date`, `Month`, `Year` and `Week`, of `datesUntil` and `atTimeInTimeZone` of `Date`, of `yearsUntil` of `Year`, of the construction and `contains` of `Dates` and of `fromString`, `denormalize`, `midnight` and `midnightInTimeZone` of `Moment`.
+- Fixed years before 100 being treated as years of the 20th or 21st century in all remaining operations of `Date`, `Month` and `Year`, like modifications, `format`, `periodUntil`, `toMomentInTimeZone` and the comparisons of `Month` (e.g. the day after `0005-03-01` was `2005-03-02`).
+- Fixed `toMomentInTimeZone`, `toMomentRangeInTimeZone` and `atTimeInTimeZone` for years after 9999, which resulted in an exception or silently in a wrong year (e.g. 32767 was treated as 2007).
+- Fixed `firstDay`, `lastDay` and `dateRange` of `Month` throwing an exception for years before 1000 and after 9999.
+- Fixed `numberOfDays` of `Month` for February of the leap year 0. It's now determined by `\DateTimeImmutable`.
+- Fixed `fromString` and `denormalize` of `Time` moving times that are skipped by a clock change (e.g. `02:30:00` to `03:30:00`) when called on that day with a default timezone that isn't UTC. Times are now parsed in UTC, so relative formats like `now` also result in the time in UTC.
+- `CalendarPeriod` now throws `InvalidCalendarPeriod` for amounts greater than 1000000000000, as PHP silently ignores numbers with more than 13 digits.
+- `Date`, `Month` and `Year` are now always calculated in UTC internally instead of the default timezone of PHP. This is only visible when formatting with timezone specific characters (like `e` or `P`) while the default timezone isn't UTC.
+
 ## 2.0.0
 
 - **[Breaking change](./UPGRADE.md#renamed-package-and-namespace)**: Renamed the package from `digital-craftsman/date-time-precision` to `buron-digital/date-time-precision` and the namespace from `DigitalCraftsman\DateTimePrecision` to `BuronDigital\DateTimePrecision`. Apart from the names, nothing changed.

@@ -203,4 +203,27 @@ final class ConstructionTest extends TestCase
         // -- Arrange & Act
         Time::fromString('22:77:00');
     }
+
+    /**
+     * A time that is skipped by a clock change can only be tested on the day of the change. Therefore, the used timezone is checked
+     * through the current time.
+     */
+    #[Test]
+    public function from_string_is_independent_of_default_timezone(): void
+    {
+        // -- Arrange
+        $defaultTimeZone = date_default_timezone_get();
+        date_default_timezone_set('Asia/Tokyo');
+
+        try {
+            // -- Act
+            $time = Time::fromString('now');
+            $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        } finally {
+            date_default_timezone_set($defaultTimeZone);
+        }
+
+        // -- Assert
+        self::assertLessThan(60, $time->durationUntil(Time::fromDateTime($now))->inSeconds());
+    }
 }

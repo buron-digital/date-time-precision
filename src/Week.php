@@ -302,13 +302,13 @@ final readonly class Week implements \Stringable, StringNormalizable, NullableSt
     #[\NoDiscard('as Week is immutable')]
     public function next(): self
     {
-        return $this->add(CalendarPeriod::weeks(1));
+        return self::fromDateTime($this->toDateTimeImmutable()->modify('+1 week'));
     }
 
     #[\NoDiscard('as Week is immutable')]
     public function previous(): self
     {
-        return $this->subtract(CalendarPeriod::weeks(1));
+        return self::fromDateTime($this->toDateTimeImmutable()->modify('-1 week'));
     }
 
     /**
@@ -370,7 +370,10 @@ final readonly class Week implements \Stringable, StringNormalizable, NullableSt
      */
     private static function numberOfWeeksInYear(Year $year): int
     {
-        return (int) new \DateTimeImmutable(sprintf('%d-12-28', $year->year), new \DateTimeZone('UTC'))->format('W');
+        // Reused as parsing a string is far more expensive than setting the values natively.
+        static $base = new \DateTimeImmutable('2000-01-01 00:00:00', new \DateTimeZone('UTC'));
+
+        return (int) $base->setDate($year->year, 12, 28)->format('W');
     }
 
     /**
@@ -378,8 +381,10 @@ final readonly class Week implements \Stringable, StringNormalizable, NullableSt
      */
     private function toDateTimeImmutable(): \DateTimeImmutable
     {
-        return new \DateTimeImmutable('2000-01-01 00:00:00', new \DateTimeZone('UTC'))
-            ->setISODate($this->year->year, $this->week);
+        // Reused as parsing a string is far more expensive than setting the values natively.
+        static $base = new \DateTimeImmutable('2000-01-01 00:00:00', new \DateTimeZone('UTC'));
+
+        return $base->setISODate($this->year->year, $this->week);
     }
 
     /**

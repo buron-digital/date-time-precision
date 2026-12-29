@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BuronDigital\DateTimePrecision\Month;
 
 use BuronDigital\DateTimePrecision\Month;
+use BuronDigital\DateTimePrecision\Year;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -49,6 +50,26 @@ final class FormatTest extends TestCase
                 Month::fromString('2022-10'),
                 'H:i:s',
             ],
+            'before year 100' => [
+                '0005-03-01',
+                new Month(new Year(5), 3),
+                'Y-m-d',
+            ],
         ];
+    }
+
+    #[Test]
+    public function format_is_independent_of_default_timezone(): void
+    {
+        // -- Arrange
+        $defaultTimeZone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Berlin');
+
+        try {
+            // -- Act & Assert
+            self::assertSame('2022-10-01T00:00:00+00:00', Month::fromString('2022-10')->format(\DateTimeInterface::ATOM));
+        } finally {
+            date_default_timezone_set($defaultTimeZone);
+        }
     }
 }

@@ -20,7 +20,7 @@ final readonly class Dates implements ArrayNormalizable, NullableArrayDenormaliz
     /**
      * Values by their unique key for a linear lookup.
      *
-     * @var array<int|string, Date>
+     * @var array<int, Date>
      */
     private array $keys;
 
@@ -39,7 +39,7 @@ final readonly class Dates implements ArrayNormalizable, NullableArrayDenormaliz
     ) {
         $keys = [];
         foreach ($this->dates as $date) {
-            $key = "{$date->month->year->year}-{$date->month->month}-{$date->day->day}";
+            $key = $date->month->year->year * 10000 + $date->month->month * 100 + $date->day->day;
             if (array_key_exists($key, $keys)) {
                 throw new Exception\CollectionContainsDuplicates(self::class);
             }
@@ -59,7 +59,12 @@ final readonly class Dates implements ArrayNormalizable, NullableArrayDenormaliz
     {
         $uniqueDates = [];
         foreach ($dates as $date) {
-            $uniqueDates["{$date->month->year->year}-{$date->month->month}-{$date->day->day}"] = $date;
+            /**
+             * The key only has to be unique, which it is with other factors as well. Therefore, mutations of it can't be detected.
+             *
+             * @infection-ignore-all
+             */
+            $uniqueDates[$date->month->year->year * 10000 + $date->month->month * 100 + $date->day->day] = $date;
         }
 
         return new self(array_values($uniqueDates));
@@ -128,7 +133,7 @@ final readonly class Dates implements ArrayNormalizable, NullableArrayDenormaliz
 
     public function contains(Date $date): bool
     {
-        return array_key_exists("{$date->month->year->year}-{$date->month->month}-{$date->day->day}", $this->keys);
+        return array_key_exists($date->month->year->year * 10000 + $date->month->month * 100 + $date->day->day, $this->keys);
     }
 
     public function notContains(Date $date): bool

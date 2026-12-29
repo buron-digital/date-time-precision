@@ -87,4 +87,21 @@ final class ConstructionTest extends TestCase
         // -- Act
         CalendarPeriod::days(-1);
     }
+
+    #[Test]
+    public function construction_works_with_maximum_amount(): void
+    {
+        // -- Act & Assert
+        self::assertSame(1_000_000_000_000, CalendarPeriod::quarters(1_000_000_000_000)->amount);
+    }
+
+    #[Test]
+    public function construction_fails_when_amount_is_too_large_for_native_calculation(): void
+    {
+        // -- Assert
+        $this->expectException(InvalidCalendarPeriod::class);
+
+        // -- Act
+        CalendarPeriod::days(1_000_000_000_001);
+    }
 }

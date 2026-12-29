@@ -72,8 +72,11 @@ final readonly class Time implements \Stringable, StringNormalizable, NullableSt
 
     public static function fromString(string $time): self
     {
+        static $utc = new \DateTimeZone('UTC');
+
         try {
-            return self::fromDateTime(new \DateTimeImmutable($time));
+            // Parsed in UTC, as times that are skipped by a clock change in the default timezone would be moved on that day.
+            return self::fromDateTime(new \DateTimeImmutable($time, $utc));
         } catch (\Exception) {
             throw new \InvalidArgumentException(sprintf('Value "%s" is not valid time format.', $time));
         }
@@ -420,16 +423,10 @@ final readonly class Time implements \Stringable, StringNormalizable, NullableSt
 
     private function toDateTimeImmutable(): \DateTimeImmutable
     {
-        return new \DateTimeImmutable(
-            sprintf(
-                '2000-01-01 %d:%d:%d.%06d',
-                $this->hour,
-                $this->minute,
-                $this->second,
-                $this->microsecond,
-            ),
-            new \DateTimeZone('UTC'),
-        );
+        // Reused as parsing a string is far more expensive than setting the values natively.
+        static $base = new \DateTimeImmutable('2000-01-01 00:00:00', new \DateTimeZone('UTC'));
+
+        return $base->setTime($this->hour, $this->minute, $this->second, $this->microsecond);
     }
 
     /**

@@ -37,7 +37,9 @@ final readonly class Moment implements \Stringable, StringNormalizable, Nullable
 
     public static function fromString(string $string): self
     {
-        return new self(new \DateTimeImmutable($string, new \DateTimeZone('UTC')));
+        static $utc = new \DateTimeZone('UTC');
+
+        return new self(new \DateTimeImmutable($string, $utc));
     }
 
     public static function fromStringInTimeZone(
@@ -65,7 +67,9 @@ final readonly class Moment implements \Stringable, StringNormalizable, Nullable
     #[\Override]
     public static function denormalize(string $data): self
     {
-        return new self(new \DateTimeImmutable($data, new \DateTimeZone('UTC')));
+        static $utc = new \DateTimeZone('UTC');
+
+        return new self(new \DateTimeImmutable($data, $utc));
     }
 
     #[\Override]
@@ -580,23 +584,16 @@ final readonly class Moment implements \Stringable, StringNormalizable, Nullable
     #[\NoDiscard('as Moment is immutable')]
     public function midnight(): self
     {
-        return $this->setTime(new Time(
-            0,
-            0,
-            0,
-        ));
+        return new self($this->dateTime->setTime(0, 0));
     }
 
     #[\NoDiscard('as Moment is immutable')]
     public function midnightInTimeZone(\DateTimeZone $timeZone): self
     {
-        return $this->setTimeInTimeZone(
-            new Time(
-                0,
-                0,
-                0,
-            ),
-            $timeZone,
+        return new self(
+            $this->dateTime
+                ->setTimezone($timeZone)
+                ->setTime(0, 0),
         );
     }
 

@@ -83,6 +83,41 @@ final class YearsUntilTest extends TestCase
                 Year::fromString('2022'),
                 PeriodLimit::INCLUDING_START,
             ],
+            'same year with start and end included' => [
+                [
+                    new Year(2022),
+                ],
+                new Year(2022),
+                new Year(2022),
+                PeriodLimit::INCLUDING_START_AND_END,
+            ],
+            'same year with start included' => [
+                [],
+                new Year(2022),
+                new Year(2022),
+                PeriodLimit::INCLUDING_START,
+            ],
+            'same year with end included' => [
+                [],
+                new Year(2022),
+                new Year(2022),
+                PeriodLimit::INCLUDING_END,
+            ],
+            'start directly after end with start and end included' => [
+                [],
+                new Year(2023),
+                new Year(2022),
+                PeriodLimit::INCLUDING_START_AND_END,
+            ],
+            'across year 100' => [
+                [
+                    new Year(99),
+                    new Year(100),
+                ],
+                new Year(99),
+                new Year(100),
+                PeriodLimit::INCLUDING_START_AND_END,
+            ],
         ];
     }
 }
